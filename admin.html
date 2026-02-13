@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>Dashboard Siswa</title>
+</head>
+
+<body class="bg-slate-100">
+
+<!-- SPLASH -->
+<div id="splash" class="fixed inset-0 bg-emerald-900 flex flex-col items-center justify-center text-white z-50">
+<img src="kemenag_logo.png" class="w-28 animate-pulse">
+<h1 class="text-2xl font-bold mt-4">MIN 2 Sarolangun</h1>
+<p class="opacity-80">Sistem Pendataan Siswa</p>
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="min-h-screen flex items-center justify-center">
+<div class="bg-white p-10 rounded-2xl shadow w-96">
+<h2 class="text-xl font-bold mb-4">Login Admin</h2>
+
+<input id="email" placeholder="Email" class="border p-3 w-full rounded mb-3">
+<input id="password" type="password" placeholder="Password" class="border p-3 w-full rounded mb-3">
+
+<button onclick="login()" class="bg-emerald-600 text-white w-full py-3 rounded">
+Login
+</button>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<div class="bg-white shadow px-6 py-4 flex flex-wrap gap-3 justify-between items-center">
+<h1 class="font-bold text-xl">Dashboard Admin</h1>
+
+<div class="flex gap-2 flex-wrap">
+<button onclick="exportExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg">
+Export Excel
+</button>
+
+<button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg">
+Logout
+</button>
+</div>
+</div>
+
+<div class="p-6">
+
+<input id="searchBox" onkeyup="renderTable()"
+placeholder="Search Nama Siswa..."
+class="border p-3 rounded-xl w-full mb-6">
+
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<p>Total Siswa</p>
+<p id="total" class="text-4xl font-bold text-green-600">0</p>
+</div>
+
+<div class="bg-white p-6 rounded-2xl shadow">
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<div class="bg-white rounded-2xl shadow overflow-x-auto">
+<table class="min-w-full text-sm">
+<thead class="bg-emerald-50 text-emerald-700">
+<tr>
+<th class="p-3 text-left">Nama Siswa</th>
+<th>Kelas</th>
+<th>Email Siswa</th>
+<th>WA Siswa</th>
+<th>Nama Ortu</th>
+<th>Email Ortu</th>
+<th>WA Ortu</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<!-- MODAL EDIT -->
+<div id="modalEdit" class="hidden fixed inset-0 bg-black/40 backdrop-blur flex items-center justify-center z-50 p-4">
+<div class="bg-white w-full max-w-lg rounded-2xl shadow-xl p-6">
+
+<h2 class="text-xl font-bold mb-4">Edit Data</h2>
+
+<input id="editNama" class="border p-3 w-full rounded mb-2" placeholder="Nama Siswa">
+<input id="editKelas" class="border p-3 w-full rounded mb-2" placeholder="Kelas">
+<input id="editEmail" class="border p-3 w-full rounded mb-2" placeholder="Email Siswa">
+<input id="editWA" class="border p-3 w-full rounded mb-2" placeholder="WA Siswa">
+
+<input id="editNamaOrtu" class="border p-3 w-full rounded mb-2" placeholder="Nama Ortu">
+<input id="editEmailOrtu" class="border p-3 w-full rounded mb-2" placeholder="Email Ortu">
+<input id="editWAOrtu" class="border p-3 w-full rounded mb-2" placeholder="WA Ortu">
+
+<div class="flex justify-end gap-2 mt-4">
+<button onclick="closeModal()" class="px-4 py-2 rounded bg-gray-200">Batal</button>
+<button onclick="saveEdit()" class="px-4 py-2 rounded bg-emerald-600 text-white">Simpan</button>
+</div>
+
+</div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-40">
+<div class="bg-white p-8 rounded-2xl flex flex-col items-center">
+<div class="w-10 h-10 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+<p class="mt-3">Memproses...</p>
+</div>
+</div>
+
+<!-- POPUP -->
+<div id="popup" class="hidden fixed bottom-6 right-6 bg-emerald-600 text-white px-6 py-4 rounded-xl shadow-lg"></div>
+
+<script>
+
+/* CONFIG */
+const SUPABASE_URL="https://ivsbjlcwhlvanhlxnqrz.supabase.co";
+const SUPABASE_KEY="sb_publishable_LGdsBlZSfE6_fylu7FoJlA_kH2-Tzwi";
+
+/* SPLASH */
+setTimeout(()=> splash.style.display="none",2000);
+
+/* AUTH */
+async function login(){
+
+loadingShow();
+
+const res=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{
+method:"POST",
+headers:{ "Content-Type":"application/json", apikey:SUPABASE_KEY },
+body:JSON.stringify({ email:email.value, password:password.value })
+});
+
+const data=await res.json();
+loadingHide();
+
+if(data.access_token){
+localStorage.token=data.access_token;
+loginPage.classList.add("hidden");
+dashboard.classList.remove("hidden");
+load();
+subscribeRealtime();
+}else alert("Login gagal");
+
+}
+
+function logout(){
+localStorage.clear();
+location.reload();
+}
+
+/* UI */
+function loadingShow(){ loading.classList.remove("hidden"); }
+function loadingHide(){ loading.classList.add("hidden"); }
+
+function showPopup(t){
+popup.innerText=t;
+popup.classList.remove("hidden");
+setTimeout(()=> popup.classList.add("hidden"),2000);
+}
+
+/* DATA */
+let chart;
+let lastData=[];
+let editId=null;
+
+async function load(){
+
+loadingShow();
+
+const res=await fetch(`${SUPABASE_URL}/rest/v1/siswa?select=*`,{
+headers:{ apikey:SUPABASE_KEY, Authorization:"Bearer "+localStorage.token }
+});
+
+const data=await res.json();
+loadingHide();
+
+lastData=data;
+total.innerText=data.length;
+
+renderTable();
+renderChart(data);
+
+}
+
+/* REALTIME */
+function subscribeRealtime(){
+const ws=new WebSocket(
+SUPABASE_URL.replace("https","wss")+
+"/realtime/v1/websocket?apikey="+SUPABASE_KEY
+);
+ws.onmessage=()=> load();
+}
+
+/* TABLE */
+function renderTable(){
+
+tbody.innerHTML="";
+let key=searchBox.value.toLowerCase();
+
+lastData.forEach(r=>{
+
+if(!r.nama_siswa?.toLowerCase().includes(key)) return;
+
+tbody.innerHTML+=`
+<tr class="hover:bg-emerald-50">
+<td class="p-3 font-medium">${r.nama_siswa||""}</td>
+<td>${r.kelas||""}</td>
+<td>${r.email_siswa||""}</td>
+<td>${r.wa_siswa||""}</td>
+<td>${r.nama_ortu||""}</td>
+<td>${r.email_ortu||""}</td>
+<td>${r.wa_ortu||""}</td>
+<td class="flex gap-2 p-2">
+<button onclick="openEdit('${r.id}')" class="bg-blue-500 text-white px-3 py-1 rounded text-xs">Edit</button>
+<button onclick="hapus('${r.id}')" class="bg-red-500 text-white px-3 py-1 rounded text-xs">Hapus</button>
+</td>
+</tr>`;
+});
+
+}
+
+/* CHART */
+function renderChart(data){
+
+let kelasCount={};
+data.forEach(r=> kelasCount[r.kelas]=(kelasCount[r.kelas]||0)+1 );
+
+let labels=Object.keys(kelasCount);
+let values=Object.values(kelasCount);
+
+if(chart){
+chart.data.labels=labels;
+chart.data.datasets[0].data=values;
+chart.update();
+}else{
+chart=new Chart(document.getElementById("chart"),{
+type:"bar",
+data:{labels,datasets:[{label:"Jumlah Siswa",data:values}]}
+});
+}
+
+}
+
+/* EDIT */
+function openEdit(id){
+
+let d=lastData.find(x=>x.id==id);
+editId=id;
+
+editNama.value=d.nama_siswa||"";
+editKelas.value=d.kelas||"";
+editEmail.value=d.email_siswa||"";
+editWA.value=d.wa_siswa||"";
+editNamaOrtu.value=d.nama_ortu||"";
+editEmailOrtu.value=d.email_ortu||"";
+editWAOrtu.value=d.wa_ortu||"";
+
+modalEdit.classList.remove("hidden");
+}
+
+function closeModal(){
+modalEdit.classList.add("hidden");
+}
+
+async function saveEdit(){
+
+loadingShow();
+
+await fetch(`${SUPABASE_URL}/rest/v1/siswa?id=eq.${editId}`,{
+method:"PATCH",
+headers:{
+"Content-Type":"application/json",
+apikey:SUPABASE_KEY,
+Authorization:"Bearer "+localStorage.token
+},
+body:JSON.stringify({
+nama_siswa:editNama.value,
+kelas:editKelas.value,
+email_siswa:editEmail.value,
+wa_siswa:editWA.value,
+nama_ortu:editNamaOrtu.value,
+email_ortu:editEmailOrtu.value,
+wa_ortu:editWAOrtu.value
+})
+});
+
+loadingHide();
+closeModal();
+showPopup("Data berhasil diupdate");
+load();
+
+}
+
+/* DELETE */
+async function hapus(id){
+
+if(!confirm("Hapus data?")) return;
+
+loadingShow();
+
+await fetch(`${SUPABASE_URL}/rest/v1/siswa?id=eq.${id}`,{
+method:"DELETE",
+headers:{ apikey:SUPABASE_KEY, Authorization:"Bearer "+localStorage.token }
+});
+
+loadingHide();
+showPopup("Data dihapus");
+load();
+
+}
+
+/* EXPORT FULL */
+function exportExcel(){
+
+let csv="Nama Siswa,Kelas,Email Siswa,WA Siswa,Nama Ortu,Email Ortu,WA Ortu\n";
+
+lastData.forEach(r=>{
+csv+=`"${r.nama_siswa||""}","${r.kelas||""}","${r.email_siswa||""}","${r.wa_siswa||""}","${r.nama_ortu||""}","${r.email_ortu||""}","${r.wa_ortu||""}"\n`;
+});
+
+let blob=new Blob([csv],{type:"text/csv"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="data_siswa_full.csv";
+a.click();
+
+}
+
+</script>
+</body>
+</html>

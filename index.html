@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Siswa Modern</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- LOTTIE ANIMATION -->
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+
+<body class="relative min-h-screen overflow-x-hidden
+bg-gradient-to-br from-emerald-900 via-emerald-700 to-green-600">
+
+<!-- SPLASH SCREEN -->
+<div id="splash" class="fixed inset-0 bg-emerald-900 flex flex-col items-center justify-center text-white z-[999]">
+
+<lottie-player src="https://assets10.lottiefiles.com/packages/lf20_usmfx6bp.json"
+background="transparent" speed="1" style="width:180px;height:180px" autoplay></lottie-player>
+
+<h1 class="text-2xl font-bold tracking-wide mt-4">MIN 2 Sarolangun</h1>
+<p class="opacity-80 mt-2">Sistem Pendataan Siswa</p>
+
+<div class="mt-6 w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+
+</div>
+
+<!-- LOADING SEND DATA -->
+<div id="loadingSend" class="hidden fixed inset-0 bg-black/40 backdrop-blur flex items-center justify-center z-[998]">
+ <div class="bg-white p-8 rounded-3xl shadow-2xl text-center">
+ 
+ <lottie-player src="https://assets7.lottiefiles.com/packages/lf20_szlep5ni.json"
+ background="transparent" speed="1" style="width:140px;height:140px;margin:auto" autoplay loop></lottie-player>
+ 
+ <p class="font-semibold text-emerald-700 mt-2">Mengirim data...</p>
+ </div>
+</div>
+
+<!-- BACKGROUND BLOB -->
+<div class="absolute inset-0 overflow-hidden pointer-events-none">
+<div class="absolute w-[500px] h-[500px] bg-emerald-400/20 blur-3xl rounded-full -top-40 -left-40 animate-pulse"></div>
+<div class="absolute w-[400px] h-[400px] bg-green-300/20 blur-3xl rounded-full bottom-0 right-0 animate-pulse"></div>
+</div>
+
+<audio id="successSound">
+<source src="success.mp3">
+</audio>
+
+<!-- SUCCESS MODAL -->
+<div id="successModal"
+class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+
+<div class="bg-white rounded-3xl p-8 text-center shadow-2xl w-[90%] max-w-sm animate-fadeIn">
+
+<lottie-player src="https://assets10.lottiefiles.com/packages/lf20_jbrw3hcz.json"
+background="transparent" speed="1" style="width:150px;height:150px;margin:auto" autoplay></lottie-player>
+
+<h2 class="text-xl font-bold mt-2 text-emerald-700">Berhasil</h2>
+<p class="text-gray-600 mt-2">Data siswa berhasil disimpan</p>
+
+<button onclick="closeSuccess()"
+class="mt-6 w-full bg-gradient-to-r from-emerald-600 to-green-500 text-white py-3 rounded-xl">
+Tutup
+</button>
+
+</div>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 w-full max-w-5xl mx-auto p-4 md:pt-16 pb-10">
+<div class="grid md:grid-cols-2 gap-8 items-center bg-white/90 backdrop-blur-xl p-6 md:p-10 rounded-3xl shadow-2xl">
+
+<!-- VECTOR ILLUSTRATION -->
+<div class="hidden md:block">
+<lottie-player src="https://assets2.lottiefiles.com/packages/lf20_3rwasyjy.json"
+background="transparent" speed="1" style="width:100%;height:350px" loop autoplay></lottie-player>
+</div>
+
+<!-- FORM -->
+<div>
+<h1 class="text-2xl font-bold text-emerald-700 mb-6 text-center">Form Data Siswa</h1>
+
+<form id="form" class="space-y-4">
+
+<div>
+<input id="namaSiswa" class="inputModern" placeholder="Nama Siswa">
+<p class="errorText" id="errNama"></p>
+</div>
+
+<div>
+<select id="kelas" class="inputModern">
+<option value="">Pilih Kelas</option>
+<option value="4">Kelas 4</option>
+<option value="5">Kelas 5</option>
+</select>
+<p class="errorText" id="errKelas"></p>
+</div>
+
+<div>
+<input id="emailSiswa" class="inputModern" placeholder="Email Siswa">
+<p class="errorText" id="errEmailSiswa"></p>
+</div>
+
+<div>
+<input id="waSiswa" class="inputModern" placeholder="WA Siswa">
+<p class="errorText" id="errWaSiswa"></p>
+</div>
+
+<div>
+<input id="namaOrtu" class="inputModern" placeholder="Nama Orang Tua">
+<p class="errorText" id="errNamaOrtu"></p>
+</div>
+
+<div>
+<input id="emailOrtu" class="inputModern" placeholder="Email Orang Tua">
+<p class="errorText" id="errEmailOrtu"></p>
+</div>
+
+<div>
+<input id="waOrtu" class="inputModern" placeholder="WA Orang Tua">
+<p class="errorText" id="errWaOrtu"></p>
+</div>
+
+<button id="btnSubmit" type="submit"
+class="w-full py-3 rounded-xl text-white font-semibold bg-gradient-to-r from-emerald-600 to-green-500 shadow-lg hover:scale-[1.02] transition">
+Kirim Data
+</button>
+
+</form>
+</div>
+
+</div>
+</div>
+
+<style>
+.inputModern{
+width:100%; padding:14px; border-radius:14px; border:1px solid #e5e7eb; outline:none; transition:.2s;
+}
+
+.inputModern:focus{
+border-color:#059669; box-shadow:0 0 0 3px rgba(16,185,129,.2);
+}
+
+.errorText{
+font-size:12px; color:#ef4444; margin-top:4px; min-height:16px;
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+.animate-fadeIn{ animation:fadeIn .4s ease; }
+</style>
+
+<script>
+
+/* SPLASH CONTROL */
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  document.getElementById("splash").style.opacity="0";
+  setTimeout(()=> document.getElementById("splash").style.display="none",500);
+ },1800);
+});
+
+const SUPABASE_URL="https://ivsbjlcwhlvanhlxnqrz.supabase.co";
+const SUPABASE_KEY="sb_publishable_LGdsBlZSfE6_fylu7FoJlA_kH2-Tzwi";
+
+const form=document.getElementById("form");
+const sound=document.getElementById("successSound");
+const loadingSend=document.getElementById("loadingSend");
+const btnSubmit=document.getElementById("btnSubmit");
+
+function setError(id,msg){ document.getElementById(id).innerText=msg; }
+function clearErrors(){ document.querySelectorAll(".errorText").forEach(e=>e.innerText=""); }
+
+function showLoading(){ loadingSend.classList.remove("hidden"); btnSubmit.disabled=true; btnSubmit.classList.add("opacity-60"); }
+function hideLoading(){ loadingSend.classList.add("hidden"); btnSubmit.disabled=false; btnSubmit.classList.remove("opacity-60"); }
+
+function validate(){
+let valid=true;
+clearErrors();
+
+if(!namaSiswa.value.trim()){ setError("errNama","Nama wajib diisi"); valid=false; }
+if(!kelas.value){ setError("errKelas","Kelas wajib dipilih"); valid=false; }
+
+const emailRegex=/^\S+@\S+\.\S+$/;
+if(!emailRegex.test(emailSiswa.value)){ setError("errEmailSiswa","Email tidak valid"); valid=false; }
+if(!emailRegex.test(emailOrtu.value)){ setError("errEmailOrtu","Email tidak valid"); valid=false; }
+
+if(waSiswa.value.length<10){ setError("errWaSiswa","WA minimal 10 digit"); valid=false; }
+if(waOrtu.value.length<10){ setError("errWaOrtu","WA minimal 10 digit"); valid=false; }
+
+if(!namaOrtu.value.trim()){ setError("errNamaOrtu","Nama ortu wajib diisi"); valid=false; }
+
+return valid;
+}
+
+form.addEventListener("submit", async e=>{
+ e.preventDefault();
+ if(!validate()) return;
+
+ showLoading();
+
+ try{
+
+ const data={
+ nama_siswa:namaSiswa.value,
+ kelas:kelas.value,
+ email_siswa:emailSiswa.value,
+ wa_siswa:waSiswa.value,
+ nama_ortu:namaOrtu.value,
+ email_ortu:emailOrtu.value,
+ wa_ortu:waOrtu.value
+ };
+
+ const res=await fetch(`${SUPABASE_URL}/rest/v1/siswa`,{
+ method:"POST",
+ headers:{
+ "Content-Type":"application/json",
+ "apikey":SUPABASE_KEY,
+ "Authorization":"Bearer "+SUPABASE_KEY,
+ "Prefer":"return=representation"
+ },
+ body:JSON.stringify(data)
+ });
+
+ if(!res.ok) throw new Error();
+
+ hideLoading();
+ sound.currentTime=0;
+ sound.play();
+ successModal.classList.remove("hidden");
+ form.reset();
+
+ }catch{
+ hideLoading();
+ alert("Gagal simpan data");
+ }
+
+});
+
+function closeSuccess(){ successModal.classList.add("hidden"); }
+
+</script>
+
+</body>
+</html>
